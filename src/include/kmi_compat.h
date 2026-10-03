@@ -39,14 +39,14 @@
  */
 #ifdef UIDFAKE_SP_REGISTER
 #define __ASM_STACK_POINTER_H
-static inline unsigned long uidfake_current_sp(void)
+static inline unsigned long tosya_current_sp(void)
 {
 	unsigned long sp;
 
 	asm("mov %0, sp" : "=r"(sp));
 	return sp;
 }
-#define current_stack_pointer uidfake_current_sp()
+#define current_stack_pointer tosya_current_sp()
 #endif
 
 /*

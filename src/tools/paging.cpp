@@ -4,7 +4,7 @@
 #include <cstring>
 #include <zlib.h>
 
-namespace uidfake {
+namespace tosya {
 
 std::uint32_t crc32(std::span<const Pair> pairs) {
   return static_cast<std::uint32_t>(
@@ -59,4 +59,4 @@ std::vector<std::byte> page_payload(std::uint32_t first_pair,
   return out;
 }
 
-} // namespace uidfake
+} // namespace tosya

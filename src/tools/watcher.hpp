@@ -12,7 +12,7 @@
 #include "common.hpp"
 #include "paths.hpp"
 
-namespace uidfake {
+namespace tosya {
 
 class Watcher {
 public:
@@ -78,4 +78,4 @@ private:
   bool ce_ = false; /* sys.user.0.ce_available as last seen */
 };
 
-} // namespace uidfake
+} // namespace tosya

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * uidbench - side-channel detector for the uidfake hook.
+ * uidbench - side-channel detector for the tosya hook.
  *
  * Classes, all sampled in the same round so drift and frequency changes cancel:
  *

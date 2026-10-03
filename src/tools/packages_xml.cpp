@@ -4,7 +4,7 @@
 #include "abx.hpp"
 #include "text_xml.hpp"
 
-namespace uidfake::packages_xml {
+namespace tosya::packages_xml {
 namespace {
 
 /*
@@ -103,4 +103,4 @@ std::size_t Reader::position() const { return impl_->source->position(); }
 std::size_t Reader::bad_offset() const { return impl_->source->bad_offset(); }
 std::uint8_t Reader::bad_byte() const { return impl_->source->bad_byte(); }
 
-} // namespace uidfake::packages_xml
+} // namespace tosya::packages_xml

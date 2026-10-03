@@ -10,7 +10,7 @@
 
 #include "packages_xml.hpp"
 
-namespace uidfake::text_xml {
+namespace tosya::text_xml {
 
 /* True for the text form: what an XML document starts with, after a byte order
  * mark and whatever whitespace a writer left in front of it. */
@@ -49,4 +49,4 @@ private:
   bool failed_ = false;
 };
 
-} // namespace uidfake::text_xml
+} // namespace tosya::text_xml

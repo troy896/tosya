@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
-/* uidfake: kernel-side uid existence guard (userspace-resolved policy). */
+/* tosya: kernel-side uid existence guard (userspace-resolved policy). */
 #ifndef UIDFAKE_H
 #define UIDFAKE_H
 
@@ -75,9 +75,9 @@ void policy_apply(const u32 *pairs, u32 npairs);
  * on at load and the work item below turns it off again, so a diagnostic run
  * pays for itself only while it is running.
  */
-extern struct static_key_false uidfake_debug_key;
-#define UF_DEBUG_ON() static_branch_unlikely(&uidfake_debug_key)
-void uidfake_debug_init(bool on);
+extern struct static_key_false tosya_debug_key;
+#define TOSYA_DEBUG_ON() static_branch_unlikely(&tosya_debug_key)
+void tosya_debug_init(bool on);
 /* 0 = not hidden; otherwise the same-bucket replacement uid */
 /* Explicit identity: the self-check in policy_apply() and the host test. */
 u32 policy_lookup_as(uid_t caller, uid_t target);
@@ -98,11 +98,11 @@ u32 policy_lookup_as(uid_t caller, uid_t target);
  * not inside it -- a tag with the top bit set would read back as "still
  * waiting" and the task would be renamed on every file it opened.
  */
-#define UF_TAG_SHIFT 40
-#define UF_TAG_MASK 0x3fffUL
-#define UF_APP_MIN POLICY_APP_ID_MIN
-#define UF_APP_SPAN POLICY_APP_ID_SPAN
-#define UF_ISOLATED_START \
+#define TOSYA_TAG_SHIFT 40
+#define TOSYA_TAG_MASK 0x3fffUL
+#define TOSYA_APP_MIN POLICY_APP_ID_MIN
+#define TOSYA_APP_SPAN POLICY_APP_ID_SPAN
+#define TOSYA_ISOLATED_START \
 	90000u /* KernelSU: app_zygote children are 90000-98999 too */
 
 /*
@@ -111,36 +111,34 @@ u32 policy_lookup_as(uid_t caller, uid_t target);
  * AND, without shifting the field out first (an app id plus one never reaches
  * bit 55).
  */
-#define UF_TAG_PENDING (1UL << 55)
+#define TOSYA_TAG_PENDING (1UL << 55)
 
-#define UF_APK_MAX \
+#define TOSYA_APK_MAX \
 	10000 /* app apks whose open is replaced. Android allows 10000 app ids per \
 	      * user; real devices stay well under this. */
 
-u32 uidfake_tag_app(void); /* app id + 1, or 0 when untagged */
+u32 tosya_tag_app(void); /* app id + 1, or 0 when untagged */
 
-void uidfake_tag_name(u32 app);
-void uidfake_tag_close(void);
-bool uidfake_tag_pending_here(void);
+void tosya_tag_name(u32 app);
+void tosya_tag_close(void);
+bool tosya_tag_pending_here(void);
 
 struct pt_regs;
 
-typedef long (*uidfake_syscall_t)(const struct pt_regs *);
+typedef long (*tosya_syscall_t)(const struct pt_regs *);
 
 u32 policy_query(uid_t target);
 
-void uidfake_status_add_flags(unsigned int flags);
-void uidfake_status_set_hooks_expected(unsigned int native,
-				       unsigned int compat);
-void uidfake_status_add_hooks(unsigned int native, unsigned int compat);
-void uidfake_status_add_hooks_expected(unsigned int native,
-				       unsigned int compat);
+void tosya_status_add_flags(unsigned int flags);
+void tosya_status_set_hooks_expected(unsigned int native, unsigned int compat);
+void tosya_status_add_hooks(unsigned int native, unsigned int compat);
+void tosya_status_add_hooks_expected(unsigned int native, unsigned int compat);
 
 /* The first bytes of a symbol about to be copied, when the debug key is on. */
-void uidfake_debug_dump(const char *name, unsigned long addr,
-			unsigned long size);
+void tosya_debug_dump(const char *name, unsigned long addr, unsigned long size);
 
-static __always_inline u64 uf_select(u64 when_true, u64 when_false, u32 nonzero)
+static __always_inline u64 tosya_select(u64 when_true, u64 when_false,
+					u32 nonzero)
 {
 #if defined(__aarch64__)
 	u64 out;
@@ -157,41 +155,41 @@ static __always_inline u64 uf_select(u64 when_true, u64 when_false, u32 nonzero)
 #endif
 }
 
-int uidfake_apk_apply(const u32 *blob,
-		      u32 n); /* n * (st_dev, ino_lo, ino_hi, uid) */
+int tosya_apk_apply(const u32 *blob,
+		    u32 n); /* n * (st_dev, ino_lo, ino_hi, uid) */
 /*
  * blob: u32 n, then n * (action, uid, off, len), then the paths those offsets
  * point into. action 0 replaces the open of the base.apk at that path, 1 puts
  * it back, so the helper can send only what changed. A replaced inode names a
  * waiting isolated child from the app the apk belongs to.
  */
-int uidfake_apk_apply(const u32 *blob, u32 len);
-void uidfake_apk_remove(void); /* put every inode back (module exit) */
-void uidfake_tag_adopt(u32 old_uid, u32 new_uid);
-void uidfake_tag_prime(void);
-bool uidfake_tag_isset(void);
-void uidfake_tag_note(u32 before_sid, u32 after_sid, u32 old_uid, u32 new_uid);
+int tosya_apk_apply(const u32 *blob, u32 len);
+void tosya_apk_remove(void); /* put every inode back (module exit) */
+void tosya_tag_adopt(u32 old_uid, u32 new_uid);
+void tosya_tag_prime(void);
+bool tosya_tag_isset(void);
+void tosya_tag_note(u32 before_sid, u32 after_sid, u32 old_uid, u32 new_uid);
 
 /*
  * The setuid hook (see lsm.c): where the kernel hands both creds over at the
  * commit, the syscall table is not touched for the id setters at all. Returns
  * non-zero when the syscall table has to keep them.
  */
-int uidfake_lsm_install(void);
-void uidfake_lsm_remove(void);
+int tosya_lsm_install(void);
+void tosya_lsm_remove(void);
 
 /*
  * The status the tool reads over netlink (include/kaux.h). hooks.c owns it,
  * lsm.c and the hook table fill it in as they go.
  */
 struct kaux_status;
-void uidfake_status_get(struct kaux_status *out);
-void uidfake_status_set_hooks(unsigned int native, unsigned int compat);
-void uidfake_status_set_uid_tier(const char *name);
-void uidfake_status_set_setuid_tier(const char *name);
-void uidfake_status_set_apks(unsigned int inodes, unsigned int expected,
-			     unsigned int failed);
-void uidfake_status_note(int error);
+void tosya_status_get(struct kaux_status *out);
+void tosya_status_set_hooks(unsigned int native, unsigned int compat);
+void tosya_status_set_uid_tier(const char *name);
+void tosya_status_set_setuid_tier(const char *name);
+void tosya_status_set_apks(unsigned int inodes, unsigned int expected,
+			   unsigned int failed);
+void tosya_status_note(int error);
 
 int policy_init(void);
 void policy_free(void);
@@ -201,30 +199,30 @@ void hooks_remove(void);
 
 /* Bulk writes for unpublished clones and legacy data slots, not live entry
  * instructions. A failed bulk write can have changed a prefix. */
-int uidfake_patch_text(void *dst, const void *src, size_t len, bool sync);
+int tosya_patch_text(void *dst, const void *src, size_t len, bool sync);
 /* Compare and publish one aligned kernel instruction while CPUs are stopped.
  * A nonzero return means this operation did not change the instruction. */
-int uidfake_patch_insn(void *dst, u32 expected, u32 replacement);
-bool uidfake_inline_active(void);
+int tosya_patch_insn(void *dst, u32 expected, u32 replacement);
+bool tosya_inline_active(void);
 
 /* Read kernel text through the nofault copy, for diagnostics only. */
-bool uidfake_read(const void *src, void *dst, size_t len);
-int uidfake_patch_init(void);
-unsigned long uidfake_lookup(const char *name);
+bool tosya_read(const void *src, void *dst, size_t len);
+int tosya_patch_init(void);
+unsigned long tosya_lookup(const char *name);
 
 /*
  * A symbol's address and its extent: the following symbol bounds it, which is
  * what copying a whole function needs to know.
  */
-bool uidfake_symbol_range(const char *name, unsigned long *addr,
-			  unsigned long *size);
+bool tosya_symbol_range(const char *name, unsigned long *addr,
+			unsigned long *size);
 
 /*
  * The address just past that symbol: the end of its body in kallsyms, which is
  * what a scan for a call site inside it has to stay within. Zero when the symbol
  * or its follower is unknown.
  */
-unsigned long uidfake_lookup_raw(const char *name);
+unsigned long tosya_lookup_raw(const char *name);
 
 /*
  * aarch64 branch helpers, kept inline so the host test can check the encoder: a

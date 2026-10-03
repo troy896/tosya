@@ -42,20 +42,20 @@ void expect(bool ok, const char *what)
 
 void test_sample()
 {
-	uidfake::abx::Reader reader{ kSample };
+	tosya::abx::Reader reader{ kSample };
 	auto event = reader.next();
 
-	expect(event.kind == uidfake::abx::Reader::Event::Kind::StartTag,
+	expect(event.kind == tosya::abx::Reader::Event::Kind::StartTag,
 	       "first event is a start tag");
 	expect(event.name == "packages", "the root tag is packages");
 
 	event = reader.next();
-	expect(event.kind == uidfake::abx::Reader::Event::Kind::StartTag,
+	expect(event.kind == tosya::abx::Reader::Event::Kind::StartTag,
 	       "second event is a start tag");
 	expect(event.name == "version", "and it is <version>");
 
 	event = reader.next();
-	expect(event.kind == uidfake::abx::Reader::Event::Kind::Attribute,
+	expect(event.kind == tosya::abx::Reader::Event::Kind::Attribute,
 	       "third event is an attribute");
 	expect(event.name == "sdkVersion", "named sdkVersion");
 	expect(event.numeric && event.number == 37,
@@ -67,21 +67,21 @@ void test_sample()
 void test_bad_input()
 {
 	const std::uint8_t not_abx[] = { '<', '?', 'x', 'm', 'l' };
-	uidfake::abx::Reader wrong{ not_abx };
-	expect(wrong.next().kind == uidfake::abx::Reader::Event::Kind::Bad,
+	tosya::abx::Reader wrong{ not_abx };
+	expect(wrong.next().kind == tosya::abx::Reader::Event::Kind::Bad,
 	       "a file that is not ABX is refused");
 
 	/* 0x0b is event code 11: the format defines 0..10 and 15, so this one really
 	 * is unknown, unlike 0x55 which is a CDATA section. */
 	const std::uint8_t unknown_token[] = { 0x41, 0x42, 0x58, 0x00, 0x0b };
-	uidfake::abx::Reader unknown{ unknown_token };
-	expect(unknown.next().kind == uidfake::abx::Reader::Event::Kind::Bad,
+	tosya::abx::Reader unknown{ unknown_token };
+	expect(unknown.next().kind == tosya::abx::Reader::Event::Kind::Bad,
 	       "an unknown event byte is refused");
 
 	const std::uint8_t truncated[] = { 0x41, 0x42, 0x58, 0x00, 0x32,
 					   0xff, 0xff, 0x00, 0x08, 'p',
 					   'a',	 'c',  'k' };
-	uidfake::abx::Reader cut{ truncated };
+	tosya::abx::Reader cut{ truncated };
 	(void)cut.next();
 	expect(cut.failed(),
 	       "a truncated string is an error, not a half-read name");
@@ -101,10 +101,10 @@ void test_comment_is_skipped()
 	bytes.insert(bytes.end(), { 0x00, 0x03, 'h', 'i', 0x00 });
 	bytes.insert(bytes.end(), std::begin(kSample) + 4, std::end(kSample));
 
-	uidfake::abx::Reader reader{ bytes };
+	tosya::abx::Reader reader{ bytes };
 	const auto event = reader.next();
 
-	expect(event.kind == uidfake::abx::Reader::Event::Kind::StartTag &&
+	expect(event.kind == tosya::abx::Reader::Event::Kind::StartTag &&
 		       event.name == "packages",
 	       "a document with a comment in front still reads");
 	expect(!reader.failed(), "and the reader is not in a failed state");

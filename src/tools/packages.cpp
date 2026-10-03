@@ -11,7 +11,7 @@
 #include "common.hpp"
 #include "packages_xml.hpp"
 
-namespace uidfake {
+namespace tosya {
 namespace {
 
 /* ApplicationInfo.FLAG_SYSTEM. */
@@ -325,4 +325,4 @@ Pairs expand_users(const Pairs &pairs,
   return out;
 }
 
-} // namespace uidfake
+} // namespace tosya

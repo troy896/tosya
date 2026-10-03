@@ -7,18 +7,18 @@
 #include <string.h>
 #endif
 
-int uf_inline_veneer(void *out, size_t out_size, unsigned long target,
-		     int landing)
+int tosya_inline_veneer(void *out, size_t out_size, unsigned long target,
+			int landing)
 {
-	unsigned int words[UF_INLINE_LANDING_VENEER_SIZE / UF_INLINE_INSN];
-	const size_t len = landing ? UF_INLINE_LANDING_VENEER_SIZE :
-				     UF_INLINE_VENEER_SIZE;
+	unsigned int words[TOSYA_INLINE_LANDING_VENEER_SIZE / TOSYA_INLINE_INSN];
+	const size_t len = landing ? TOSYA_INLINE_LANDING_VENEER_SIZE :
+				     TOSYA_INLINE_VENEER_SIZE;
 	size_t literal;
 
 	if (!out || out_size < len)
-		return UF_INLINE_ESIZE;
-	if (((unsigned long)out | target) & (UF_INLINE_INSN - 1))
-		return UF_INLINE_EINSN;
+		return TOSYA_INLINE_ESIZE;
+	if (((unsigned long)out | target) & (TOSYA_INLINE_INSN - 1))
+		return TOSYA_INLINE_EINSN;
 	if (landing) {
 		words[0] = 0xd50324dfu; /* BTI jc */
 		words[1] = 0x58000070u; /* LDR x16, PC + 12 */
@@ -75,8 +75,8 @@ static int entry_body_safe(const unsigned int *src, size_t len,
 	size_t offset;
 	const unsigned long end = from_va + prefix;
 
-	for (offset = prefix; offset < len; offset += UF_INLINE_INSN) {
-		const unsigned int word = src[offset / UF_INLINE_INSN];
+	for (offset = prefix; offset < len; offset += TOSYA_INLINE_INSN) {
+		const unsigned int word = src[offset / TOSYA_INLINE_INSN];
 		const unsigned long pc = from_va + offset;
 		unsigned long target;
 		unsigned int bits = 0, field = 0;
@@ -126,51 +126,53 @@ static int entry_body_safe(const unsigned int *src, size_t len,
 	return 1;
 }
 
-int uf_inline_trampoline(void *out, size_t out_size, const void *from,
-			 unsigned long from_va, unsigned long to_va, size_t len,
-			 size_t patch_offset, size_t *out_len)
+int tosya_inline_trampoline(void *out, size_t out_size, const void *from,
+			    unsigned long from_va, unsigned long to_va,
+			    size_t len, size_t patch_offset, size_t *out_len)
 {
-	unsigned int scratch[UF_INLINE_TRAMPOLINE_MAX / UF_INLINE_INSN];
+	unsigned int scratch[TOSYA_INLINE_TRAMPOLINE_MAX / TOSYA_INLINE_INSN];
 	const unsigned int *src = from;
-	const size_t prefix = patch_offset + UF_INLINE_INSN;
+	const size_t prefix = patch_offset + TOSYA_INLINE_INSN;
 	size_t written = 0, offset;
 	int rc;
 
 	if (out_len)
 		*out_len = 0;
-	if (!out || !from || !len || len > UF_INLINE_MAX_SOURCE ||
-	    (patch_offset != 0 && patch_offset != UF_INLINE_INSN) ||
-	    len <= prefix || out_size < prefix + UF_INLINE_INSN)
-		return UF_INLINE_ESIZE;
+	if (!out || !from || !len || len > TOSYA_INLINE_MAX_SOURCE ||
+	    (patch_offset != 0 && patch_offset != TOSYA_INLINE_INSN) ||
+	    len <= prefix || out_size < prefix + TOSYA_INLINE_INSN)
+		return TOSYA_INLINE_ESIZE;
 	if ((((unsigned long)out | (unsigned long)from | from_va | to_va | len) &
-	     (UF_INLINE_INSN - 1)) ||
-	    from_va + len < from_va || to_va + UF_INLINE_TRAMPOLINE_MAX < to_va)
-		return UF_INLINE_EINSN;
+	     (TOSYA_INLINE_INSN - 1)) ||
+	    from_va + len < from_va ||
+	    to_va + TOSYA_INLINE_TRAMPOLINE_MAX < to_va)
+		return TOSYA_INLINE_EINSN;
 	if ((unsigned long)out < (unsigned long)from + len &&
-	    (unsigned long)from < (unsigned long)out + prefix + UF_INLINE_INSN)
-		return UF_INLINE_EINSN;
-	if (entry_landing(src[0]) != (patch_offset == UF_INLINE_INSN))
-		return UF_INLINE_EINSN;
-	for (offset = 0; offset < prefix; offset += UF_INLINE_INSN)
-		if (!entry_displaceable(src[offset / UF_INLINE_INSN]))
-			return UF_INLINE_EINSN;
+	    (unsigned long)from <
+		    (unsigned long)out + prefix + TOSYA_INLINE_INSN)
+		return TOSYA_INLINE_EINSN;
+	if (entry_landing(src[0]) != (patch_offset == TOSYA_INLINE_INSN))
+		return TOSYA_INLINE_EINSN;
+	for (offset = 0; offset < prefix; offset += TOSYA_INLINE_INSN)
+		if (!entry_displaceable(src[offset / TOSYA_INLINE_INSN]))
+			return TOSYA_INLINE_EINSN;
 	if (!entry_body_safe(src, len, from_va, prefix))
-		return UF_INLINE_EINSN;
+		return TOSYA_INLINE_EINSN;
 
-	rc = uf_inline_relocate(scratch, sizeof(scratch), from, from_va, to_va,
-				prefix, &written);
+	rc = tosya_inline_relocate(scratch, sizeof(scratch), from, from_va,
+				   to_va, prefix, &written);
 	if (rc)
 		return rc;
 	if (written != prefix)
-		return UF_INLINE_EINSN;
-	rc = uf_inline_entry(&scratch[written / UF_INLINE_INSN],
-			     sizeof(scratch) - written, to_va + written,
-			     from_va + prefix);
-	if (rc != UF_INLINE_ENTRY)
-		return rc < 0 ? rc : UF_INLINE_EINSN;
-	written += UF_INLINE_INSN;
+		return TOSYA_INLINE_EINSN;
+	rc = tosya_inline_entry(&scratch[written / TOSYA_INLINE_INSN],
+				sizeof(scratch) - written, to_va + written,
+				from_va + prefix);
+	if (rc != TOSYA_INLINE_ENTRY)
+		return rc < 0 ? rc : TOSYA_INLINE_EINSN;
+	written += TOSYA_INLINE_INSN;
 	memcpy(out, scratch, written);
 	if (out_len)
 		*out_len = written;
-	return UF_INLINE_OK;
+	return TOSYA_INLINE_OK;
 }

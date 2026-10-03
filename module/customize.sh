@@ -1,7 +1,7 @@
 #!/system/bin/sh
 SKIPUNZIP=0
 
-ui_print "- HMA UID Fake"
+ui_print "- Tosya"
 
 # 6.1.138-android14-11-g0c3559bcd85-ab14529422 -> android14-6.1
 # The branch and the kernel version are two different things: the "11" in "android14-11" is a KMI
@@ -24,7 +24,7 @@ kmi_from_uname() {
   # No branch in the string (a vendor kernel): fall back to the kernel version alone, and say so
   # when more than one KMI matches it.
   _cands=""
-  for _c in $(ls "$MODPATH/ko" 2>/dev/null | sed 's/_arm64_hma_uidfake\.ko$//' | sort -u); do
+  for _c in $(ls "$MODPATH/ko" 2>/dev/null | sed 's/_arm64_tosya\.ko$//' | sort -u); do
     [ "${_c#*-}" = "$_ver" ] && _cands="$_cands $_c"
   done
   _cands="${_cands# }"
@@ -34,11 +34,11 @@ kmi_from_uname() {
 
 KMI="$(kmi_from_uname)"
 SRC=""
-[ -n "$KMI" ] && [ -f "$MODPATH/ko/${KMI}_arm64_hma_uidfake.ko" ] && SRC="$MODPATH/ko/${KMI}_arm64_hma_uidfake.ko"
+[ -n "$KMI" ] && [ -f "$MODPATH/ko/${KMI}_arm64_tosya.ko" ] && SRC="$MODPATH/ko/${KMI}_arm64_tosya.ko"
 
 if [ -n "$SRC" ]; then
-  cp -f "$SRC" "$MODPATH/ko/hma_uidfake.ko"
-  for f in "$MODPATH"/ko/*_arm64_hma_uidfake.ko; do
+  cp -f "$SRC" "$MODPATH/ko/tosya.ko"
+  for f in "$MODPATH"/ko/*_arm64_tosya.ko; do
     [ -e "$f" ] && rm -f "$f"
   done
   ui_print "- $(uname -r) -> $(basename "$SRC")"
@@ -47,21 +47,21 @@ else
   # differences, but not incompatible kernel layouts. Keep the closest build
   # for explicit diagnosis without loading it automatically.
   _want_ver="$(uname -r | grep -oE '^[0-9]+\.[0-9]+' | head -n1)"
-  for _f in "$MODPATH"/ko/*-"$_want_ver"_arm64_hma_uidfake.ko; do
+  for _f in "$MODPATH"/ko/*-"$_want_ver"_arm64_tosya.ko; do
     [ -e "$_f" ] || continue
-    cp -f "$_f" "$MODPATH/ko/hma_uidfake.ko.try"
+    cp -f "$_f" "$MODPATH/ko/tosya.ko.try"
     break
   done
   ui_print "! No ko for $(uname -r) (KMI ${KMI:-unknown}). ko/ has: $(ls "$MODPATH/ko" | tr '\n' ' ')"
   ui_print "! This package does not support that KMI. Loader-adjusted vermagic is not a"
   ui_print "! layout compatibility check. See docs/build.md and report the KMI and uname -r."
   ui_print "! To try the closest build anyway, unsupported and at your own risk:"
-  ui_print "!   su -c 'mv $MODPATH/ko/hma_uidfake.ko.try $MODPATH/ko/hma_uidfake.ko && reboot'"
+  ui_print "!   su -c 'mv $MODPATH/ko/tosya.ko.try $MODPATH/ko/tosya.ko && reboot'"
 fi
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 for f in "$MODPATH"/*.sh; do chmod 0755 "$f"; done
-[ -f "$MODPATH/ko/hma_uidfake.ko" ] && chmod 0644 "$MODPATH/ko/hma_uidfake.ko"
+[ -f "$MODPATH/ko/tosya.ko" ] && chmod 0644 "$MODPATH/ko/tosya.ko"
 [ -f "$MODPATH/sync-tool" ] && chmod 0755 "$MODPATH/sync-tool"
 [ -f "$MODPATH/lkmloader" ] && chmod 0755 "$MODPATH/lkmloader"
 

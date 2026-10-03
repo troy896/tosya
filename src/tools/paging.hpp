@@ -7,7 +7,7 @@
 
 #include "common.hpp"
 
-namespace uidfake {
+namespace tosya {
 
 /* The CRC32 the kernel checks the staged policy with. The kernel uses crc32_le
  * and this is zlib's crc32; the two agree on the same bytes, which paging_test
@@ -33,4 +33,4 @@ inline constexpr std::size_t kPagePairs = 4090;
 /* Bytes per message for a blob that is not pairs. */
 inline constexpr std::size_t kPageBytes = 8184;
 
-} // namespace uidfake
+} // namespace tosya

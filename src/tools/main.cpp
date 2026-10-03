@@ -9,11 +9,11 @@ int main(int argc, char **argv) {
    * take it down with a message nobody reads, after it has been supervisoring
    * the policy for days. */
   try {
-    const auto config = uidfake::parse_args(argc, argv);
+    const auto config = tosya::parse_args(argc, argv);
     if (!config)
       return 2;
 
-    uidfake::Syncer syncer(*config);
+    tosya::Syncer syncer(*config);
     if (config->make_template) {
       syncer.template_for(*config->make_template, config->write_config);
       return 0;

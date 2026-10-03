@@ -20,7 +20,7 @@ KOS=("$@")
 
 fail=0
 for ko in "${KOS[@]}"; do
-  kmi=$(basename "$ko" _arm64_hma_uidfake.ko)
+  kmi=$(basename "$ko" _arm64_tosya.ko)
   symvers="$ddk/kdir/$kmi/Module.symvers"
   if [ ! -f "$symvers" ]; then
     echo "FAIL $kmi: no $symvers"

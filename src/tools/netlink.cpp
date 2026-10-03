@@ -12,7 +12,7 @@
 #include <cstring>
 #include <vector>
 
-namespace uidfake {
+namespace tosya {
 namespace {
 
 /*
@@ -466,4 +466,4 @@ bool NetlinkClient::push_apks(std::span<const ApkEntry> entries) {
   }
   return false;
 }
-} // namespace uidfake
+} // namespace tosya

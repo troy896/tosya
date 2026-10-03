@@ -1,26 +1,19 @@
-# HMA UID Fake
+# Tosya
 
-Makes a hidden uid look like it does not exist:
+*Тося.* Light grey hair cut at the ear, light green eyes with red pupils, the school uniform, the black
+apron with the large pocket, the small red pin on the right side.
 
-```
-getpriority(PRIO_USER, uid)       -> -ESRCH
-ioprio_get(IOPRIO_WHO_USER, uid)  -> -ESRCH
-setpriority / ioprio_set         -> -ESRCH when the request reaches USER lookup
-```
+She is not installed so much as let in. The archive carries one build per kernel family; the installer
+finds yours, leaves it in place as `ko/tosya.ko` and lets the rest go. When nothing matches, the closest
+build is left as `ko/tosya.ko.try` and the installer says which family was wanted -- a kernel that is not
+in the archive is named, never guessed at.
 
-The rules come from the app a process was born from, so an isolated child or anything that called
-`setuid()` cannot choose which of them apply. The repository README has the rest.
+An install that carries a different id is a different module: remove it before this one is added, or the
+device remembers both.
 
-`customize.sh` picks the `ko/` entry matching `uname -r`, renames it to `ko/hma_uidfake.ko` and
-removes the rest. With nothing for your kernel it leaves the closest build as
-`ko/hma_uidfake.ko.try` and explains the unsupported KMI. Kernel release/vermagic
-text need not match exactly: the loader handles supported differences, but it
-cannot make another KMI's structure layouts compatible.
+`post-fs-data.sh` brings her up early, `service.sh` tries again before the rule sync that keeps watch
+beside the app data. Loading prefers `/data/adb/ksud insmod` where the device offers it, and falls back
+to the loader that travels with the archive. What happened is written to `state/sync.log`.
 
-`post-fs-data.sh` loads early and `service.sh` retries before starting the existing
-rule-sync process. Loading prefers `/data/adb/ksud insmod` when available and uses
-the bundled `lkmloader` otherwise; results go to `state/sync.log`.
-
-Successful inline tiers leave syscall tables untouched; unsupported kernels can
-fall back to LSM/syscall hooks. The module status shows the selected mechanisms.
-Published inline hooks stay loaded until reboot; reboot after updating the package.
+Where the inline path is taken the syscall tables are left alone; where it is not, the log names the
+mechanism that took over instead. The rest of this article lives on the repository front page.

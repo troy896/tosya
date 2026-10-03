@@ -7,7 +7,7 @@
 #include <span>
 #include <string_view>
 
-namespace uidfake::packages_xml {
+namespace tosya::packages_xml {
 
 /*
  * The package database as a stream of events, whichever form it was written in.
@@ -70,4 +70,4 @@ private:
   std::unique_ptr<Impl> impl_;
 };
 
-} // namespace uidfake::packages_xml
+} // namespace tosya::packages_xml

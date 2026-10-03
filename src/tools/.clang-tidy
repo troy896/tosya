@@ -14,5 +14,5 @@ Checks: >-
   -bugprone-reserved-identifier,
   -performance-enum-size,
   -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
-HeaderFilterRegex: '.*/hma-uidfake/src/tools/.*'
+HeaderFilterRegex: '.*/tosya/src/tools/.*'
 WarningsAsErrors: ''

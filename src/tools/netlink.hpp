@@ -11,7 +11,7 @@
 #include "common.hpp"
 #include "kaux.h" /* the wire format, shared with the module */
 
-namespace uidfake {
+namespace tosya {
 
 /* One apk of an app that has rules: the numbers the kernel compares, nothing
  * else. */
@@ -39,7 +39,7 @@ public:
   NetlinkClient(const NetlinkClient &) = delete;
   NetlinkClient &operator=(const NetlinkClient &) = delete;
 
-  /* The kernel holds at most POLICY_MAX_PAIRS pairs (src/include/uidfake.h),
+  /* The kernel holds at most POLICY_MAX_PAIRS pairs (src/include/tosya.h),
    * and one page carries kPagePairs of them. */
   static constexpr std::size_t kMaxPairs = 65536;
 
@@ -92,4 +92,4 @@ private:
   std::uint32_t seq_ = 0; /* one per request; replies are matched against it */
 };
 
-} // namespace uidfake
+} // namespace tosya

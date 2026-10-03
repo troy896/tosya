@@ -1,13 +1,13 @@
 #!/system/bin/sh
 # Shared by the two boot stages. An inline module stays loaded until reboot;
 # never unload or stack a replacement over an existing instance.
-uidfake_load() {
+tosya_load() {
   local moddir="$1"
-  local ko="$moddir/ko/hma_uidfake.ko"
+  local ko="$moddir/ko/tosya.ko"
   local loader rc
 
   [ -f "$ko" ] || { echo "[load] no selected kernel module"; return 1; }
-  if lsmod | grep -q '^hma_uidfake '; then
+  if lsmod | grep -q '^tosya '; then
     echo "[load] already loaded; replacing the module requires a reboot"
     return 0
   fi
@@ -28,7 +28,7 @@ uidfake_load() {
     return 1
   fi
   echo "[load] $loader rc=$rc $(date '+%m-%d %H:%M:%S')"
-  if ! lsmod | grep -q '^hma_uidfake '; then
+  if ! lsmod | grep -q '^tosya '; then
     echo "[load] module not loaded; see the loader error above"
     return 1
   fi

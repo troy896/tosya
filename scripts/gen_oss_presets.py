@@ -113,7 +113,7 @@ def main():
         out.write('// and exports only the scanned half to its cache, so a reader of the\n')
         out.write('// cache alone hides less than the app does. That half is here.\n')
         out.write('#pragma once\n\n#include <array>\n#include <string_view>\n\n')
-        out.write('namespace uidfake::oss_presets {\n\n')
+        out.write('namespace tosya::oss_presets {\n\n')
         for cls, pkgs in names.items():
             if not pkgs:
                 out.write('/* %s: no written-in names */\n'
@@ -130,7 +130,7 @@ def main():
         out.write('inline constexpr std::array kStatic{\n')
         for cls, pkgs in names.items():
             out.write('    StaticPreset{"%s", k%s.data(), k%s.size()},\n' % (cls, cls, cls))
-        out.write('};\n\n} // namespace uidfake::oss_presets\n')
+        out.write('};\n\n} // namespace tosya::oss_presets\n')
     # The generated table is checked like any other source file, so it is
     # formatted here rather than left for the checker to fail on.
     fmt = shutil.which('clang-format')

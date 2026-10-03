@@ -10,9 +10,9 @@
 #include <fstream>
 #include <string>
 
-using uidfake::Presets;
-using uidfake::HmaOssRules;
-using uidfake::HmaRules;
+using tosya::Presets;
+using tosya::HmaOssRules;
+using tosya::HmaRules;
 
 namespace
 {
@@ -114,26 +114,25 @@ constexpr auto kXposedConfig = R"({
 
 void test_user_ids()
 {
-	const auto user0 = uidfake::parse_user_id("0");
-	const auto user10 = uidfake::parse_user_id("10");
+	const auto user0 = tosya::parse_user_id("0");
+	const auto user10 = tosya::parse_user_id("10");
 	check(user0 && *user0 == 0, true, "users: accept primary user 0");
 	check(user10 && *user10 == 10, true, "users: accept secondary user");
-	check(!uidfake::parse_user_id(""), true, "users: reject empty name");
-	check(!uidfake::parse_user_id("user10"), true,
+	check(!tosya::parse_user_id(""), true, "users: reject empty name");
+	check(!tosya::parse_user_id("user10"), true,
 	      "users: reject non-numeric name");
-	check(!uidfake::parse_user_id("4294967296"), true,
+	check(!tosya::parse_user_id("4294967296"), true,
 	      "users: reject oversized name");
 
-	const uidfake::Pairs base{ uidfake::Pair{ .caller = 10566,
-						  .target = 10327 } };
-	const auto expanded = uidfake::expand_users(base, { 0, 10 });
+	const tosya::Pairs base{ tosya::Pair{ .caller = 10566,
+					      .target = 10327 } };
+	const auto expanded = tosya::expand_users(base, { 0, 10 });
 	check(expanded.size() == 2, true, "users: expand both users");
-	check(std::ranges::contains(expanded, uidfake::Pair{ .caller = 10566,
-							     .target = 10327 }),
+	check(std::ranges::contains(expanded, tosya::Pair{ .caller = 10566,
+							   .target = 10327 }),
 	      true, "users: keep primary-user pair");
-	check(std::ranges::contains(expanded,
-				    uidfake::Pair{ .caller = 1010566,
-						   .target = 1010327 }),
+	check(std::ranges::contains(expanded, tosya::Pair{ .caller = 1010566,
+							   .target = 1010327 }),
 	      true, "users: add secondary-user pair");
 }
 
@@ -143,16 +142,16 @@ void test_preset_cache()
 	const auto config =
 		write_config("preset_cache_test/config.json", kHmaOssConfig);
 	const auto cache_dir = config.parent_path();
-	const auto old_cache = cache_dir / uidfake::kPresetCacheOld;
-	const auto new_cache = cache_dir / uidfake::kPresetCacheNew;
+	const auto old_cache = cache_dir / tosya::kPresetCacheOld;
+	const auto new_cache = cache_dir / tosya::kPresetCacheNew;
 	std::filesystem::remove(old_cache);
 	std::filesystem::remove(new_cache);
-	uidfake::PresetFacts facts;
-	check(uidfake::load_preset_cache(config, facts).empty(), true,
+	tosya::PresetFacts facts;
+	check(tosya::load_preset_cache(config, facts).empty(), true,
 	      "cache: missing files");
 	write_config("preset_cache_test/preset_cache.json",
 		     "{\"cache\":{\"legacy\":[\"com.example.legacy\"]}}");
-	auto presets = uidfake::load_preset_cache(config, facts);
+	auto presets = tosya::load_preset_cache(config, facts);
 	check(presets.contains("legacy"), true,
 	      "cache: legacy filename fallback");
 	write_config(
@@ -162,7 +161,7 @@ void test_preset_cache()
 		"\"com.example.preset\",7,null],"
 		"\"empty\":[],\"not_a_list\":false},"
 		"\"riskyPackageCache\":[\"com.example.gms\",9,null]}");
-	presets = uidfake::load_preset_cache(config, facts);
+	presets = tosya::load_preset_cache(config, facts);
 	check(presets.size() == 2, true, "cache: keep array entries only");
 	check(!presets.contains("legacy"), true, "cache: prefer v2 filename");
 	check(presets.contains("risky") && presets.at("risky").size() == 2 &&
@@ -183,19 +182,19 @@ void test_preset_cache()
 	      false, "cache: ignored packages remain visible");
 	write_config("preset_cache_test/preset_cache_v2.json", "{}");
 	facts = {};
-	check(uidfake::load_preset_cache(config, facts).empty(), true,
+	check(tosya::load_preset_cache(config, facts).empty(), true,
 	      "cache: absent keys");
 	/* A v2 caught half-written must not cost the device the presets the older
 	 * file still carries: the other name is read instead. */
 	write_config("preset_cache_test/preset_cache_v2.json", "{invalid");
-	auto fallback = uidfake::load_preset_cache(config, facts);
+	auto fallback = tosya::load_preset_cache(config, facts);
 	check(fallback.contains("legacy") &&
 		      fallback.at("legacy").contains("com.example.legacy"),
 	      true, "cache: a malformed v2 falls back to the older file");
 	/* With nothing readable left there are no presets to apply, and that is what
 	 * the caller has to see. */
 	std::filesystem::remove(old_cache);
-	fallback = uidfake::load_preset_cache(config, facts);
+	fallback = tosya::load_preset_cache(config, facts);
 	check(fallback.empty(), true, "cache: nothing readable is no presets");
 	std::filesystem::remove(new_cache);
 	std::filesystem::remove(old_cache);
@@ -220,9 +219,9 @@ void test_xposed_preset()
 		"preset_cache_test/config_xposed.json", kXposedConfig);
 	write_config("preset_cache_test/preset_cache_v2.json",
 		     "{\"cache\":{\"xposed\":[\"com.example.module\"]}}");
-	uidfake::PresetFacts xposed_facts;
+	tosya::PresetFacts xposed_facts;
 	const auto xposed_presets =
-		uidfake::load_preset_cache(xposed_config, xposed_facts);
+		tosya::load_preset_cache(xposed_config, xposed_facts);
 	const auto xposed_rules = HmaOssRules::load(xposed_config);
 	check(xposed_rules && xposed_rules->hides("com.example.caller",
 						  "com.example.module", false,
@@ -239,7 +238,7 @@ void test_xposed_preset()
 	      false, "xposed: a caller outside the scope hides nothing");
 	const auto dir = xposed_config.parent_path();
 	std::filesystem::remove(xposed_config);
-	std::filesystem::remove(dir / uidfake::kPresetCacheNew);
+	std::filesystem::remove(dir / tosya::kPresetCacheNew);
 	std::filesystem::remove(dir);
 }
 
@@ -257,9 +256,9 @@ int main()
 		std::fprintf(stderr, "rules: FAILED (config did not load)\n");
 		return 1;
 	}
-	check_name(uidfake::tool_name(hma->tool()), "hma",
+	check_name(tosya::tool_name(hma->tool()), "hma",
 		   "HMA's place means HMA's format");
-	check_name(uidfake::tool_name(oss->tool()), "hma-oss",
+	check_name(tosya::tool_name(oss->tool()), "hma-oss",
 		   "HMA-OSS's place means HMA-OSS's format");
 	check(hma->uses_presets(), false, "HMA has no presets");
 	check(oss->uses_presets(), true, "HMA-OSS has presets");

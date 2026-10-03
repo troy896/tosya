@@ -19,7 +19,7 @@
 #include "packages.hpp"
 #include "rules.hpp"
 
-namespace uidfake {
+namespace tosya {
 namespace {
 
 constexpr std::string_view kAppRoot = "/data/app";
@@ -671,7 +671,7 @@ void Syncer::template_for(std::string_view caller, bool write) {
   std::ranges::sort(names);
   names.erase(std::unique(names.begin(), names.end()), names.end());
 
-  const std::string template_name = "uidfake";
+  const std::string template_name = "tosya";
   Log::info("{} hides {} package(s); the template "
             "'{}' would carry them:",
             caller, names.size(), template_name);
@@ -703,11 +703,11 @@ void Syncer::template_for(std::string_view caller, bool write) {
   if (!applied.contains(template_name))
     applied.push_back(template_name);
 
-  const auto backup = file->string() + ".uidfake.bak";
+  const auto backup = file->string() + ".tosya.bak";
   std::error_code ignored;
   if (!std::filesystem::exists(backup, ignored))
     std::filesystem::copy_file(*file, backup, ignored);
-  const auto tmp = file->string() + ".uidfake.tmp";
+  const auto tmp = file->string() + ".tosya.tmp";
   {
     std::ofstream out{tmp, std::ios::trunc};
     out << config.dump();
@@ -745,4 +745,4 @@ bool Syncer::run() {
   }
 }
 
-} // namespace uidfake
+} // namespace tosya

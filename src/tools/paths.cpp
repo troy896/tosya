@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <system_error>
 
-namespace uidfake {
+namespace tosya {
 namespace {
 
 /* /data/user/0/<pkg> is a bind mount of /data/data/<pkg>; a plain adb shell or
@@ -143,4 +143,4 @@ std::vector<RuleSource::Watch> RuleSource::watches() const {
   return watches;
 }
 
-} // namespace uidfake
+} // namespace tosya

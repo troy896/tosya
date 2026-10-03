@@ -14,7 +14,7 @@
 #include "packages.hpp"
 #include "paths.hpp"
 
-namespace uidfake {
+namespace tosya {
 using Presets =
     std::map<std::string, std::set<std::string, std::less<>>, std::less<>>;
 
@@ -237,4 +237,4 @@ private:
   PresetFacts facts_;
 };
 
-} // namespace uidfake
+} // namespace tosya

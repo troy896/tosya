@@ -60,9 +60,9 @@ std::string nested(int depth)
 void accept_text(const char *label, const std::string &text,
 		 std::string_view root)
 {
-	uidfake::packages_xml::Reader reader{ bytes_of(text) };
+	tosya::packages_xml::Reader reader{ bytes_of(text) };
 	const auto first = reader.next();
-	if (first.kind != uidfake::packages_xml::Event::Kind::StartTag ||
+	if (first.kind != tosya::packages_xml::Event::Kind::StartTag ||
 	    first.name != root) {
 		std::fprintf(stderr, "packages-xml: FAILED (%s: no <%s>)\n",
 			     label, std::string{ root }.c_str());
@@ -73,7 +73,7 @@ void accept_text(const char *label, const std::string &text,
 /* A text document refused, and where the reader has to say it stopped. */
 void refuse_text(const char *label, const std::string &text, std::size_t offset)
 {
-	uidfake::packages_xml::Reader reader{ bytes_of(text) };
+	tosya::packages_xml::Reader reader{ bytes_of(text) };
 	(void)reader.next();
 	if (!reader.failed()) {
 		std::fprintf(stderr, "packages-xml: FAILED (%s: not refused)\n",
@@ -93,7 +93,7 @@ void refuse_text(const char *label, const std::string &text, std::size_t offset)
 /* Refused wherever it stopped: for the cases where the ceiling is the point. */
 void refuse_anywhere(const char *label, const std::string &text)
 {
-	uidfake::packages_xml::Reader reader{ bytes_of(text) };
+	tosya::packages_xml::Reader reader{ bytes_of(text) };
 	(void)reader.next();
 	if (!reader.failed()) {
 		std::fprintf(stderr, "packages-xml: FAILED (%s: not refused)\n",
@@ -126,31 +126,31 @@ constexpr auto kText =
 
 void test_form()
 {
-	using Form = uidfake::packages_xml::Form;
-	check(uidfake::packages_xml::form(bytes_of("<a/>")) == Form::Text, true,
+	using Form = tosya::packages_xml::Form;
+	check(tosya::packages_xml::form(bytes_of("<a/>")) == Form::Text, true,
 	      "a tag is the text form");
-	check(uidfake::packages_xml::form(
+	check(tosya::packages_xml::form(
 		      bytes_of("<?xml version='1.0'?><a/>")) == Form::Text,
 	      true, "so is a prolog");
-	check(uidfake::packages_xml::form(bytes_of("\xEF\xBB\xBF<a/>")) ==
+	check(tosya::packages_xml::form(bytes_of("\xEF\xBB\xBF<a/>")) ==
 		      Form::Text,
 	      true, "a byte order mark does not hide it");
-	check(uidfake::packages_xml::form(kBinary) == Form::Binary, true,
+	check(tosya::packages_xml::form(kBinary) == Form::Binary, true,
 	      "the magic is the binary form");
-	check(uidfake::packages_xml::form(bytes_of("")) == Form::Unknown, true,
+	check(tosya::packages_xml::form(bytes_of("")) == Form::Unknown, true,
 	      "an empty file is neither");
-	check(uidfake::packages_xml::form(bytes_of(
+	check(tosya::packages_xml::form(bytes_of(
 		      std::string("\xFF\xFE<\0a\0", 6))) == Form::Unknown,
 	      true, "nor is utf-16");
-	check(uidfake::packages_xml::form(
+	check(tosya::packages_xml::form(
 		      bytes_of(std::string(4, '\0') + "<a/>")) == Form::Unknown,
 	      true, "nor is padding in front of one");
 }
 
 void test_text_events()
 {
-	uidfake::packages_xml::Reader reader{ bytes_of(kText) };
-	using Kind = uidfake::packages_xml::Event::Kind;
+	tosya::packages_xml::Reader reader{ bytes_of(kText) };
+	using Kind = tosya::packages_xml::Event::Kind;
 
 	auto event = reader.next();
 	check(event.kind == Kind::StartTag && event.name == "packages", true,
@@ -247,9 +247,9 @@ void test_text_refused()
 /* Entities are resolved in a value, which is the only place a consumer sees one. */
 void test_entity_values()
 {
-	uidfake::packages_xml::Reader reader{ bytes_of(
+	tosya::packages_xml::Reader reader{ bytes_of(
 		"<a b=\"&amp;&lt;&#65;&#x42;\" c=\"&quot;q&quot;\"/>") };
-	using Kind = uidfake::packages_xml::Event::Kind;
+	using Kind = tosya::packages_xml::Event::Kind;
 	(void)reader.next();
 	const auto b = reader.next();
 	check(b.kind == Kind::Attribute && b.name == "b" && b.value == "&<AB",
@@ -261,8 +261,8 @@ void test_entity_values()
 
 void test_binary_events()
 {
-	uidfake::packages_xml::Reader reader{ kBinary };
-	using Kind = uidfake::packages_xml::Event::Kind;
+	tosya::packages_xml::Reader reader{ kBinary };
+	using Kind = tosya::packages_xml::Event::Kind;
 
 	auto event = reader.next();
 	check(event.kind == Kind::StartTag && event.name == "packages", true,

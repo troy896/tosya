@@ -9,7 +9,7 @@
 #include <ranges>
 #include <utility>
 
-namespace uidfake {
+namespace tosya {
 namespace {
 
 /* HMA-OSS reads a preset as exactPackageNames U packageNames and exports only
@@ -549,4 +549,4 @@ Pairs HmaOssRules::expand(const PackageDb &packages,
   return pairs;
 }
 
-} // namespace uidfake
+} // namespace tosya

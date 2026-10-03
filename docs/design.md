@@ -40,7 +40,7 @@ the table above is checked on a device -- a forced run tries only what it names,
 is reported rather than quietly replaced:
 
 ```
-/data/adb/ksud insmod /data/local/tmp/hma_uidfake.ko 'uid_tier=inline setuid_tier=inline'
+/data/adb/ksud insmod /data/local/tmp/tosya.ko 'uid_tier=inline setuid_tier=inline'
 ```
 
 With both inline tiers selected successfully, neither family changes syscall table entries. Auto
@@ -81,6 +81,14 @@ The registry remains an explicit table: module linker sections cannot rely on Kb
 providing `__start_`/`__stop_` symbols.
 
 ## Queries
+
+The USER lookups answer as if the uid did not exist:
+
+```
+getpriority(PRIO_USER, uid)       -> -ESRCH
+ioprio_get(IOPRIO_WHO_USER, uid)  -> -ESRCH
+setpriority / ioprio_set         -> -ESRCH when the request reaches USER lookup
+```
 
 The USER branches of `getpriority`, `setpriority`, `ioprio_get`, and `ioprio_set` use `find_user()`
 to look up an existing `user_struct`. The inline hook first calls `policy_query`, then selects either
@@ -163,7 +171,7 @@ An isolated process gets its uid at birth and nothing else says which app it cam
    still using it. At unload each file is found again from the path it was registered with. The app
    id is taken from inside the uid (`uid % 100000`), because a user id is the high part of it: read
    as a whole number, an app of a secondary user looks like an isolated uid and would never be named.
-4. **Before the module loads.** `uidfake_tag_prime()` derives the same tag for every running task
+4. **Before the module loads.** `tosya_tag_prime()` derives the same tag for every running task
    from its uid. A successful inline installation stays loaded until reboot.
 
 ## Policy and APK synchronization
@@ -194,7 +202,7 @@ locking and instruction-cache maintenance. Trampolines are populated and checked
 a failure leaves only unreachable scratch code. This path does not walk `init_mm` using the
 module's structure layout.
 
-Entry publication uses `uidfake_patch_insn`: validate the aligned kernel-text address, stop all
+Entry publication uses `tosya_patch_insn`: validate the aligned kernel-text address, stop all
 online CPUs, compare the expected instruction, and write exactly one replacement word through the
 native helper. Cache maintenance finishes while CPUs remain stopped, and every participating CPU
 executes ISB before resuming. In the checked ARM64 ACK implementations the helper's four-byte
@@ -216,7 +224,7 @@ not the single-instruction transaction API and must not be used for inline entry
 Diagnostics sit behind a static key (jump label): with the key off the branch is a NOP.
 
 ```
-/data/adb/ksud insmod /data/local/tmp/hma_uidfake.ko debug=1
+/data/adb/ksud insmod /data/local/tmp/tosya.ko debug=1
 ```
 
 What the module is doing is also readable where a user looks: `KAUX_CMD_STATUS` answers with the
@@ -268,7 +276,7 @@ the running kernel's config (`/proc/config.gz`).
 ## Protocol
 
 Little endian, defined once in `include/kaux.h`, which the module and the tool both include. The
-family is named after the module, `hma_uidfake`, because generic netlink families share one
+family is named after the module, `tosya`, because generic netlink families share one
 namespace: a generic name could be taken by another module, and the tool resolves the family by name,
 so it would then be talking to that module. The family version is 4 and the kernel rejects a request
 that does not carry it, so a helper and a module of different versions cannot read each other's
@@ -293,6 +301,6 @@ reader that is not looking at the structure it was built for says so instead of 
 |---|---|
 | `(caller, target)` pairs | 65536 |
 | callers | 4096 |
-| code dirs (`UF_APK_MAX`) | 10000 |
+| code dirs (`TOSYA_APK_MAX`) | 10000 |
 | netlink blob (`KAUX_STAGED_BYTES`) | 2 MiB |
 | netlink message (`MAX_BLOB_BYTES`) | 32 KiB |

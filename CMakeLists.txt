@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(hma-uidfake LANGUAGES NONE)
+project(tosya LANGUAGES NONE)
 
 # Usage:
 #   cmake -S . -B build -DUG_NDK=/path/to/ndk
@@ -144,7 +144,7 @@ file(READ "${CMAKE_CURRENT_SOURCE_DIR}/module/module.prop" _prop_text)
 string(REPLACE "version=${UG_BASE}" "version=${UG_VER}" _prop_text "${_prop_text}")
 string(REPLACE "versionCode=${UG_BASE_CODE}" "versionCode=${UG_VERCODE}" _prop_text "${_prop_text}")
 file(WRITE "${CMAKE_BINARY_DIR}/module.prop" "${_prop_text}")
-set(KO_NAME hma_uidfake)
+set(KO_NAME tosya)
 
 set(KO_DIR "${CMAKE_BINARY_DIR}/ko")
 file(MAKE_DIRECTORY "${KO_DIR}")

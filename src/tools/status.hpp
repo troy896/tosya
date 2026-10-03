@@ -4,7 +4,7 @@
 #include <optional>
 #include <string_view>
 
-namespace uidfake {
+namespace tosya {
 
 /*
  * What the module says about itself where a user will see it: the description
@@ -31,4 +31,4 @@ struct DeviceGeometry {
 
 [[nodiscard]] DeviceGeometry read_device_config();
 
-} // namespace uidfake
+} // namespace tosya

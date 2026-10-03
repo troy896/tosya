@@ -31,7 +31,7 @@ extern void security_cred_getsecid(const struct cred *cred, u32 *secid);
 #include <linux/spinlock.h>
 #include <linux/user.h>
 
-#include "uidfake.h"
+#include "tosya.h"
 
 /*
  * One immutable policy snapshot behind an RCU pointer: a query reads the
@@ -301,7 +301,7 @@ static int layout_cids(struct layout *l, const u32 *hid, u32 nh)
 
 		if (app < POLICY_APP_ID_MIN ||
 		    app >= POLICY_APP_ID_MIN + POLICY_APP_ID_SPAN) {
-			pr_warn("uidfake: caller %u is not an app uid; it cannot be matched\n",
+			pr_warn("tosya: caller %u is not an app uid; it cannot be matched\n",
 				hid[i]);
 			continue;
 		}
@@ -371,8 +371,8 @@ static bool trial_fit(const struct apply_pair *p, u32 n, u8 *used, u32 nlines,
  * a collision that was believed would hide a target from a caller that was never
  * configured to see it hidden.
  */
-static u16 uf_mask_intern(u64 *pool, u32 *hash, u32 hsize, u32 *npool,
-			  const u64 *bits, u32 mw)
+static u16 tosya_mask_intern(u64 *pool, u32 *hash, u32 hsize, u32 *npool,
+			     const u64 *bits, u32 mw)
 {
 	u32 h = 0, i;
 	u32 slot;
@@ -463,7 +463,7 @@ static int layout_targets(struct layout *l, struct apply_pair *p, u32 n,
 			break;
 		}
 		if (nlines >= POLICY_MAX_LINES) {
-			pr_warn("uidfake: policy fits no line layout\n");
+			pr_warn("tosya: policy fits no line layout\n");
 			return -1;
 		}
 		nlines <<= 1;
@@ -503,12 +503,12 @@ static int layout_targets(struct layout *l, struct apply_pair *p, u32 n,
 		u32 t, c, app;
 
 		if (i == n || (i && p[i - 1].target != p[i].target)) {
-			const u16 id = uf_mask_intern(masks, mhash, hsize,
-						      &npool, scratch,
-						      l->nmask_words);
+			const u16 id = tosya_mask_intern(masks, mhash, hsize,
+							 &npool, scratch,
+							 l->nmask_words);
 
 			if (id == 0xffffu) {
-				pr_warn("uidfake: more than 65534 distinct caller masks; policy refused\n");
+				pr_warn("tosya: more than 65534 distinct caller masks; policy refused\n");
 				goto fail;
 			}
 			tgt[last].mask_id = id;
@@ -639,7 +639,7 @@ void policy_apply(const u32 *pairs, u32 npairs)
 	 * The target builder requires at least one target before interning a mask. */
 	if (!n) {
 		policy_publish(&g_empty);
-		pr_info("uidfake: cleared policy\n");
+		pr_info("tosya: cleared policy\n");
 		goto out;
 	}
 
@@ -648,26 +648,26 @@ void policy_apply(const u32 *pairs, u32 npairs)
 
 		if (detect_uid_hash(&h))
 			g_hash = h;
-		pr_info("uidfake: uid hash = %s bits=%u\n",
+		pr_info("tosya: uid hash = %s bits=%u\n",
 			g_hash.multiply ? "hash_32" : "__uidhashfn",
 			g_hash.bits);
 		if (g_hash.multiply)
-			pr_warn("uidfake: this kernel hashes uids in a form this module does not model; targets are still hidden, but a hidden lookup will not share a bucket with an absent uid\n");
+			pr_warn("tosya: this kernel hashes uids in a form this module does not model; targets are still hidden, but a hidden lookup will not share a bucket with an absent uid\n");
 	}
 
 	sort_pairs(tmp, n);
 
 	nh = build_hiders(tmp, n, hid);
 	if (nh < 0)
-		pr_err("uidfake: more than %u callers; keeping previous policy\n",
+		pr_err("tosya: more than %u callers; keeping previous policy\n",
 		       POLICY_MAX_CALLERS);
 	else if (layout_cids(&l, hid, (u32)nh))
-		pr_err("uidfake: cannot lay out %d caller(s); keeping previous policy\n",
+		pr_err("tosya: cannot lay out %d caller(s); keeping previous policy\n",
 		       nh);
 	else {
 		l.nmask_words = nh ? ((u32)nh + 63) / 64 : 1;
 		if (layout_targets(&l, tmp, n, hid, (u32)nh))
-			pr_err("uidfake: cannot lay out %u pair(s); keeping previous policy\n",
+			pr_err("tosya: cannot lay out %u pair(s); keeping previous policy\n",
 			       n);
 		else
 			ok = 1;
@@ -715,11 +715,11 @@ void policy_apply(const u32 *pairs, u32 npairs)
 				hits++;
 		}
 		if (hits != checked)
-			pr_err("uidfake: self-check FAILED: %u/%u pairs match\n",
+			pr_err("tosya: self-check FAILED: %u/%u pairs match\n",
 			       hits, checked);
 		else
-			pr_info("uidfake: self-check: %u/%u pairs match\n",
-				hits, checked);
+			pr_info("tosya: self-check: %u/%u pairs match\n", hits,
+				checked);
 	}
 
 out:
@@ -736,7 +736,7 @@ out:
 		return;
 	}
 
-	pr_info("uidfake: injected %u pair(s), %u caller(s), %u line(s), %u mask word(s) in %u mask(s), probe %u, %s layout\n",
+	pr_info("tosya: injected %u pair(s), %u caller(s), %u line(s), %u mask word(s) in %u mask(s), probe %u, %s layout\n",
 		npairs, np->ncallers, np->nlines, np->nmask_words, l.nmasks,
 		np->nprobe, np->mirror ? "uid-hash" : "own-hash");
 }
@@ -840,7 +840,7 @@ static u32 policy_index_mode(u32 target, u32 mirror, u32 shift)
  * differ between callers, so this costs nothing on the fingerprint side.
  */
 /*
- * The identity tag, see uidfake.h. Both directions are plain bit field accesses
+ * The identity tag, see tosya.h. Both directions are plain bit field accesses
  * on the task's flags, which no other subsystem numbers this high, and only
  * setting is done - never clearing.
  */
@@ -966,7 +966,7 @@ static u32 policy_index_mode(u32 target, u32 mirror, u32 shift)
  */
 static __always_inline u32 policy_cid_by_app(u32 app, const struct policy *p)
 {
-	u32 id = (app < UF_APP_SPAN) ? p->cid[app] : 0xffffu;
+	u32 id = (app < TOSYA_APP_SPAN) ? p->cid[app] : 0xffffu;
 
 	return (id != 0xffffu) ? id : POLICY_ID_NONE;
 }
@@ -1067,7 +1067,8 @@ static __always_inline u32 policy_lookup_core(uid_t target, u32 app)
 	 * is happy to turn "?:" into a branch here (it did: cbz on hit|wild), and a branch
 	 * on the answer is a branch a predictor can learn and a clock can see.
 	 */
-	repl = (u32)uf_select((u64)(POLICY_REPL_BASE + rk), (u64)0, hit | wild);
+	repl = (u32)tosya_select((u64)(POLICY_REPL_BASE + rk), (u64)0,
+				 hit | wild);
 	rcu_read_unlock();
 
 	return repl;
@@ -1101,20 +1102,20 @@ static __always_inline u32 policy_lookup_core(uid_t target, u32 app)
  * deadline -- and the child answers as an app without rules.
  */
 /* Provided by hooks.c; the host test stubs it out. */
-void uidfake_tag_close(void);
+void tosya_tag_close(void);
 
-static noinline void uidfake_close_pending(void)
+static noinline void tosya_close_pending(void)
 {
-	uidfake_tag_close();
+	tosya_tag_close();
 }
 
-static noinline void uidfake_warn_untagged(void)
+static noinline void tosya_warn_untagged(void)
 {
 	static bool warned;
 
-	if (!warned && UF_DEBUG_ON()) {
+	if (!warned && TOSYA_DEBUG_ON()) {
 		warned = true;
-		pr_info("uidfake: untagged caller uid %u flags %lx comm %s\n",
+		pr_info("tosya: untagged caller uid %u flags %lx comm %s\n",
 			(u32)__kuid_val(current_fsuid()),
 			(unsigned long)task_thread_info(current)->flags,
 			current->comm);
@@ -1130,13 +1131,13 @@ static noinline void uidfake_warn_untagged(void)
  */
 u32 policy_query(uid_t target)
 {
-	const u32 app = uidfake_tag_app();
+	const u32 app = tosya_tag_app();
 
 	if (unlikely(app == 0)) {
-		if (uidfake_tag_pending_here())
-			uidfake_close_pending();
+		if (tosya_tag_pending_here())
+			tosya_close_pending();
 		else
-			uidfake_warn_untagged();
+			tosya_warn_untagged();
 		return 0;
 	}
 	if ((u32)target % 100000u == app - 1u)

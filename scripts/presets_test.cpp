@@ -15,8 +15,8 @@ namespace
 {
 
 int failures = 0;
-uidfake::Presets g_presets;
-uidfake::ScanMap g_apps;
+tosya::Presets g_presets;
+tosya::ScanMap g_apps;
 
 /* The bytes a binary AndroidManifest.xml holds for this text. */
 std::string utf16(std::string_view text)
@@ -47,7 +47,7 @@ bool in(std::string_view preset, std::string_view pkg)
 /* The half HMA-OSS keeps in code: its own cache never carries it. */
 bool in_static(std::string_view preset, std::string_view pkg)
 {
-	for (const auto &entry : uidfake::oss_presets::kStatic) {
+	for (const auto &entry : tosya::oss_presets::kStatic) {
 		if (entry.name != preset)
 			continue;
 		for (std::size_t i = 0; i < entry.count; ++i)
@@ -90,7 +90,7 @@ int main()
 		const auto dir = g_root / pkg;
 		std::filesystem::create_directories(dir);
 		put_file(dir / "base.apk", bytes);
-		uidfake::ScanMap::mapped_type target;
+		tosya::ScanMap::mapped_type target;
 		target.code_dir = dir;
 		target.system = system;
 		g_apps.emplace(std::string{ pkg }, target);
@@ -133,7 +133,7 @@ int main()
 		"custom_rom",	 "accessibility_apps", "shizuku_dhizuku",
 		"xposed"
 	};
-	g_presets = uidfake::scan_presets(g_apps, wanted);
+	g_presets = tosya::scan_presets(g_apps, wanted);
 
 	check(in("sus_apps", "com.termux"), true, "sus_apps", "com.termux",
 	      "termux");

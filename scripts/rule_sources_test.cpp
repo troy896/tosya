@@ -12,8 +12,8 @@
 #include <vector>
 
 namespace fs = std::filesystem;
-using uidfake::RuleSource;
-using uidfake::Tool;
+using tosya::RuleSource;
+using tosya::Tool;
 
 namespace
 {
@@ -130,10 +130,10 @@ int main(int argc, char **argv)
 			     sources[1].pattern(),
 	     "HMA-OSS takes over when HMA is not installed");
 
-	must(uidfake::leaf_matches("config.json", "config.json"), "exact name");
-	must(uidfake::leaf_matches("hide_my_applist_x", "hide_my_applist_*"),
+	must(tosya::leaf_matches("config.json", "config.json"), "exact name");
+	must(tosya::leaf_matches("hide_my_applist_x", "hide_my_applist_*"),
 	     "prefix match");
-	must(!uidfake::leaf_matches("hide_other", "hide_my_applist_*"),
+	must(!tosya::leaf_matches("hide_other", "hide_my_applist_*"),
 	     "no match");
 
 	/* The places this program looks in by default, in their order. */
@@ -142,8 +142,8 @@ int main(int argc, char **argv)
 		     known[1].tool() == Tool::HmaOss &&
 		     known[1].pattern().string().find('*') != std::string::npos,
 	     "HMA first, then HMA-OSS's two places");
-	must(uidfake::tool_name(Tool::Hma) == "hma" &&
-		     uidfake::tool_name(Tool::HmaOss) == "hma-oss",
+	must(tosya::tool_name(Tool::Hma) == "hma" &&
+		     tosya::tool_name(Tool::HmaOss) == "hma-oss",
 	     "the tools have names");
 
 	fs::remove_all(root);

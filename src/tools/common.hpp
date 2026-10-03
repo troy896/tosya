@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace uidfake {
+namespace tosya {
 
 /* Only app uids take part in hiding; touching system/shared uids breaks the
  * system view. */
@@ -91,4 +91,4 @@ private:
   }
 };
 
-} // namespace uidfake
+} // namespace tosya

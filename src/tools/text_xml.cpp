@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-namespace uidfake::text_xml {
+namespace tosya::text_xml {
 namespace {
 
 /*
@@ -510,4 +510,4 @@ packages_xml::Event Reader::next() {
   return events_[next_++];
 }
 
-} // namespace uidfake::text_xml
+} // namespace tosya::text_xml

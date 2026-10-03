@@ -12,7 +12,7 @@
 
 #include "common.hpp"
 
-namespace uidfake {
+namespace tosya {
 
 /* What the package manager knows about one package, as persisted in its own
  * database. */
@@ -61,4 +61,4 @@ private:
 
 inline constexpr std::uint32_t kUserSpan = 100000;
 
-} // namespace uidfake
+} // namespace tosya

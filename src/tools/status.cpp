@@ -12,7 +12,7 @@
 
 #include "common.hpp"
 
-namespace uidfake {
+namespace tosya {
 namespace {
 
 /* Where this binary was started from: the module directory, the way the boot
@@ -143,4 +143,4 @@ void report_status(std::string_view text) {
   last = wanted;
 }
 
-} // namespace uidfake
+} // namespace tosya

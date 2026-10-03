@@ -18,7 +18,7 @@
 #include "packages.hpp"
 #include "rules.hpp"
 
-namespace uidfake {
+namespace tosya {
 namespace {
 
 /* HMA-OSS never adds a package on its own reserved list to a preset. */
@@ -333,4 +333,4 @@ Presets scan_presets(const ScanMap &apps,
   return presets;
 }
 
-} // namespace uidfake
+} // namespace tosya

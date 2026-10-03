@@ -27,8 +27,8 @@
 #define KAUX_STATIC_ASSERT(cond, msg) _Static_assert(cond, msg)
 #endif
 
-#define KAUX_FAMILY_NAME "hma_uidfake"
-#define KAUX_FAMILY_VERSION 4u
+#define KAUX_FAMILY_NAME "tosya"
+#define KAUX_FAMILY_VERSION 5u
 
 /* One attribute carries the payload in either direction. */
 enum {

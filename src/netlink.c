@@ -5,7 +5,7 @@
  * which the tool includes as well, so the two ends cannot drift apart.
  */
 
-#include "uidfake.h"
+#include "tosya.h"
 #include <linux/kernel.h>
 #include <linux/mutex.h>
 #include <linux/module.h>
@@ -171,7 +171,7 @@ static int kaux_set_commit(struct sk_buff *skb, struct genl_info *info)
 		goto out;
 	}
 	if (kaux_crc32((const u8 *)g_staged, g_staged_len) != g_staged_crc) {
-		pr_err("uidfake: staged blob crc mismatch, nothing applied\n");
+		pr_err("tosya: staged blob crc mismatch, nothing applied\n");
 		rc = -EINVAL;
 		goto out;
 	}
@@ -198,13 +198,13 @@ out:
 	mutex_unlock(&g_staged_lock);
 	if (rc == 0) {
 		if (kind == KAUX_KIND_POLICY) {
-			pr_info("uidfake: netlink policy: %u pair(s) in pages\n",
+			pr_info("tosya: netlink policy: %u pair(s) in pages\n",
 				bytes / 8u);
 			policy_apply(g_apply, bytes / 8u);
 		} else {
-			pr_info("uidfake: netlink apks: %u byte(s) in pages\n",
+			pr_info("tosya: netlink apks: %u byte(s) in pages\n",
 				bytes);
-			uidfake_apk_apply(g_apply, bytes);
+			tosya_apk_apply(g_apply, bytes);
 		}
 	}
 	mutex_unlock(&g_apply_lock);
@@ -219,7 +219,7 @@ static int kaux_ping(struct sk_buff *skb, struct genl_info *info)
 	/* A command id that lands here instead of where it belongs would otherwise
    * look like a success, because a ping is answered with an ACK like anything
    * else. */
-	pr_info("uidfake: netlink ping\n");
+	pr_info("tosya: netlink ping\n");
 	return 0;
 }
 
@@ -238,7 +238,7 @@ static int kaux_status(struct sk_buff *skb, struct genl_info *info)
 	if (kaux_version(info))
 		return -EPROTONOSUPPORT;
 
-	uidfake_status_get(&st);
+	tosya_status_get(&st);
 
 	out = genlmsg_new(NLMSG_GOODSIZE, GFP_KERNEL);
 	if (!out)
@@ -293,13 +293,13 @@ int netlink_init(void)
 	rc = genl_register_family(&kaux_family);
 
 	if (rc)
-		pr_err("uidfake: cannot register the netlink family '%s' (%d); the tool will not find this module%s\n",
+		pr_err("tosya: cannot register the netlink family '%s' (%d); the tool will not find this module%s\n",
 		       KAUX_FAMILY_NAME, rc,
 		       rc == -EEXIST ?
 			       " -- a previous copy of it may still be loaded" :
 			       "");
 	else
-		pr_info("uidfake: netlink family '%s' registered, version %u\n",
+		pr_info("tosya: netlink family '%s' registered, version %u\n",
 			KAUX_FAMILY_NAME, KAUX_FAMILY_VERSION);
 	return rc;
 }

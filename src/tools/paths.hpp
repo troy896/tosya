@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace uidfake {
+namespace tosya {
 
 inline constexpr std::string_view kPackagesXml = "/data/system/packages.xml";
 
@@ -65,4 +65,4 @@ inline constexpr std::string_view kPresetCacheOld = "preset_cache.json";
 [[nodiscard]] bool leaf_matches(std::string_view name,
                                 std::string_view pattern);
 
-} // namespace uidfake
+} // namespace tosya

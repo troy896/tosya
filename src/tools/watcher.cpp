@@ -13,7 +13,7 @@
 #include <cstring>
 #include <ranges>
 
-namespace uidfake {
+namespace tosya {
 namespace {
 
 [[nodiscard]] bool ce_available() {
@@ -355,4 +355,4 @@ std::optional<Watcher::Tick> Watcher::wait() {
   }
 }
 
-} // namespace uidfake
+} // namespace tosya

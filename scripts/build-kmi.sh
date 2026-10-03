@@ -35,5 +35,5 @@ if [ -n "${UG_KBUILD_JOBS:-}" ]; then
   args+=("-j$UG_KBUILD_JOBS")
 fi
 PATH="$clang_bin:$PATH" "${UG_KBUILD_MAKE:-make}" "${args[@]}" modules
-"$clang_bin/llvm-strip" -d "$stage/hma_uidfake.ko"
-cp "$stage/hma_uidfake.ko" "$output"
+"$clang_bin/llvm-strip" -d "$stage/tosya.ko"
+cp "$stage/tosya.ko" "$output"

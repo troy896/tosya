@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(uidfake-tools LANGUAGES CXX)
+project(tosya-tools LANGUAGES CXX)
 
 add_compile_options(-Wall)
 

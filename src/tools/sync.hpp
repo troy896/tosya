@@ -16,7 +16,7 @@
 #include "rules.hpp"
 #include "watcher.hpp"
 
-namespace uidfake {
+namespace tosya {
 
 /* Command line. The rule places and the package database are not options: this
  * reads where the tools and the package manager keep them. */
@@ -112,4 +112,4 @@ private:
   std::map<ApkId, PublishedApk> published_;
 };
 
-} // namespace uidfake
+} // namespace tosya

@@ -9,7 +9,7 @@
 #include <array>
 #include <string_view>
 
-namespace uidfake::oss_presets {
+namespace tosya::oss_presets {
 
 /* accessibility_apps: no written-in names */
 inline constexpr std::array<std::string_view, 0> kaccessibility_apps{};
@@ -184,4 +184,4 @@ inline constexpr std::array kStatic{
     StaticPreset{"xposed", kxposed.data(), kxposed.size()},
 };
 
-} // namespace uidfake::oss_presets
+} // namespace tosya::oss_presets

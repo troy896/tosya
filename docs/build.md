@@ -47,7 +47,7 @@ For example, run this inside the 6.1 build environment:
 ```sh
 UG_KBUILD_JOBS=8 bash scripts/build-kmi.sh \
   android14-6.1 clang-r487747c \
-  build/kmi/android14-6.1 build/ko/android14-6.1_arm64_hma_uidfake.ko
+  build/kmi/android14-6.1 build/ko/android14-6.1_arm64_tosya.ko
 ```
 
 Collect the desired modules in `build/ko`, then package them with the NDK:
@@ -71,7 +71,7 @@ when ksud is absent. Logs are in the installed module's `state/sync.log`.
 For manual loading from a root shell on a boot without this module active:
 
 ```sh
-/data/adb/ksud insmod /data/local/tmp/hma_uidfake.ko 'uid_tier=inline setuid_tier=inline'
+/data/adb/ksud insmod /data/local/tmp/tosya.ko 'uid_tier=inline setuid_tier=inline'
 ```
 
 Forcing the inline tiers disables fallback for that attempt. Normal package loading

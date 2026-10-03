@@ -5,4 +5,4 @@ MODDIR=${0%/*}
 LOG="$MODDIR/state/sync.log"
 mkdir -p "$MODDIR/state"
 . "$MODDIR/load.sh"
-uidfake_load "$MODDIR" >>"$LOG" 2>&1
+tosya_load "$MODDIR" >>"$LOG" 2>&1

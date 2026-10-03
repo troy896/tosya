@@ -59,7 +59,7 @@ std::filesystem::path write(const char *name, std::string_view bytes)
 void test_text_form()
 {
 	const auto path = write("packages.xml", kText);
-	const auto db = uidfake::PackageDb::load(path);
+	const auto db = tosya::PackageDb::load(path);
 	check(db.has_value(), true, "the text form is read");
 
 	const auto uid = db->uid_of("com.example.system");
@@ -84,7 +84,7 @@ void test_text_form()
 void test_neither_form()
 {
 	const auto path = write("garbage.xml", "not a package database at all");
-	check(!uidfake::PackageDb::load(path).has_value(), true,
+	check(!tosya::PackageDb::load(path).has_value(), true,
 	      "a file that is neither form is refused");
 }
 

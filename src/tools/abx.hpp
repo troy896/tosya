@@ -9,7 +9,7 @@
 
 #include "packages_xml.hpp"
 
-namespace uidfake::abx {
+namespace tosya::abx {
 
 /*
  * A pull reader for Android Binary XML ("ABX"), the format /data/system writes
@@ -88,4 +88,4 @@ private:
 /* True for the binary form: the magic every ABX file starts with. */
 [[nodiscard]] bool is_abx(std::span<const std::uint8_t> data);
 
-} // namespace uidfake::abx
+} // namespace tosya::abx

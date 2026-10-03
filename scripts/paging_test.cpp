@@ -7,7 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 
-using uidfake::Pair;
+using tosya::Pair;
 
 namespace
 {
@@ -28,12 +28,12 @@ int main()
    * for those bytes, which is what src/netlink.c computes too. */
 	const Pair pairs[] = { { .caller = 1, .target = 2 },
 			       { .caller = 3, .target = 4 } };
-	must(uidfake::crc32(pairs) == 0xaf05d4ef, "crc32 of two pairs");
-	must(uidfake::crc32({}) == 0, "crc32 of nothing");
+	must(tosya::crc32(pairs) == 0xaf05d4ef, "crc32 of two pairs");
+	must(tosya::crc32({}) == 0, "crc32 of nothing");
 
 	/* A page carries 8 bytes of header plus the pairs, and the kernel takes at
    * most 32 KiB in one message (MAX_BLOB_BYTES in src/netlink.c). */
-	must(8 + uidfake::kPagePairs * 8 <= 32768, "a page fits one message");
+	must(8 + tosya::kPagePairs * 8 <= 32768, "a page fits one message");
 
 	std::printf("paging: PASS\n");
 	return 0;
